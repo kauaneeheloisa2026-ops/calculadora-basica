@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matemática Divertida</title>
+    <style>
+        :root {
+            --primary: #4A90E2;
+            --secondary: #2ECC71;
+            --danger: #E74C3C;
+            --dark: #2C3E50;
+            --light: #F8F9FA;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #357ABD);
+            color: white;
+            text-align: center;
+            padding: 2.5rem 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Estilos da Tabuada */
+        .grid-inputs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            padding: 0.6rem;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            width: 100px;
+        }
+
+        button {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: #27AE60;
+        }
+
+        .tabuada-resultado {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tabuada-item {
+            background: #EDF2F7;
+            padding: 0.5rem;
+            text-align: center;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        /* Estilos do Jogo */
+        .quiz-box {
+            background: #F0F4F8;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .pergunta {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            color: var(--dark);
+        }
+
+        .feedback {
+            margin-top: 1rem;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .correcto { color: var(--secondary); }
+        .incorrecto { color: var(--danger); }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>MathPrática 📐</h1>
+        <p>Aprender matemática básica nunca foi tão fácil e divertido!</p>
+    </header>
+
+    <main>
+        <section class="section-card">
+            <h2>O que são as 4 Operações?</h2>
+            <p>A matemática básica se sustenta em quatro pilares principais. Dominá-los é o segredo para resolver qualquer desafio do dia a dia:</p>
+            <strong style="display:block; margin-top:1rem;">
+                ➕ Adição (Somar) | ➖ Subtração (Diminuir) | ✖️ Multiplicação (Vezes) | ➗ Divisão (Repartir)
+            </strong>
+        </section>
+
+        <section class="section-card">
+            <h2>Gerador de Tabuada Dinâmico</h2>
+            <p>Escolha um número para ver a tabuada completa instantaneamente:</p>
+            <div class="grid-inputs" style="margin-top: 1rem;">
+                <label for="numTabuada">Número:</label>
+                <input type="number" id="numTabuada" value="5" min="1" max="100">
+                <button onclick="gerarTabuada()">Gerar Tabuada</button>
+            </div>
+            <div id="resultadoTabuada" class="tabuada-resultado"></div>
+        </section>
+
+        <section class="section-card">
+            <h2>Desafio de Matemática</h2>
+            <p>Resolva a conta abaixo e teste seus conhecimentos. Use o botão "Novo Jogo" para mudar os números!</p>
+            
+            <div class="quiz-box">
+                <div id="perguntaTexto" class="pergunta">5 + 3 = ?</div>
+                <input type="number" id="respostaUsuario" placeholder="Sua resposta">
+                <button onclick="verificarResposta()" style="background-color: var(--primary);">Verificar</button>
+                <button onclick="novoDesafio()" style="background-color: #7f8c8d;">Próximo</button>
+                <div id="feedbackTexto" class="feedback"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>© 2026 MathPrática - Desenvolvido para fins educativos.</p>
+    </footer>
+
+    <script>
+        // Lógica da Tabuada
+        function gerarTabuada() {
+            const num = parseInt(document.getElementById('numTabuada').value);
+            const container = document.getElementById('resultadoTabuada');
+            container.innerHTML = ''; // Limpa anterior
+
+            if(isNaN(num)) return;
+
+            for(let i = 1; i <= 10; i++) {
+                const item = document.createElement('div');
+                item.className = 'tabuada-item';
+                item.innerText = `${num} x ${i} = ${num * i}`;
+                container.appendChild(item);
+            }
+        }
+
+        // Lógica do Quiz
+        let numero1 = 0;
+        let numero2 = 0;
+        let operacaoAtual = '+';
+        let respostaCorreta = 0;
+
+        function novoDesafio() {
+            const operacoes = ['+', '-', '*'];
+            operacaoAtual = operacoes[Math.floor(Math.random() * operacoes.length)];
+            
+            // Gera números aleatórios entre 1 e 10
+            numero1 = Math.floor(Math.random() * 10) + 1;
+            numero2 = Math.floor(Math.random() * 10) + 1;
+
+            // Garante que na subtração o resultado não dê negativo (para facilitar)
+            if (operacaoAtual === '-' && numero1 < numero2) {
+                let temp = numero1;
+                numero1 = numero2;
+                numero2 = temp;
+            }
+
+            // Calcula resposta correta interna
+            if(operacaoAtual === '+') {
+                respostaCorreta = numero1 + numero2;
+                document.getElementById('perguntaTexto').innerText = `${numero1} + ${numero2} = ?`;
+            } else if(operacaoAtual === '-') {
+                respostaCorreta = numero1 - numero2;
+                document.getElementById('perguntaTexto').innerText = `${numero1} - ${numero2} = ?`;
+            } else if(operacaoAtual === '*') {
+                respostaCorreta = numero1 * numero2;
+                document.getElementById('perguntaTexto').innerText = `${numero1} × ${numero2} = ?`;
+            }
+
+            // Limpa inputs e feedbacks
+            document.getElementById('respostaUsuario').value = '';
+            document.getElementById('feedbackTexto').innerText = '';
+        }
+
+        function verificarResposta() {
+            const respostaUser = parseInt(document.getElementById('respostaUsuario').value);
+            const feedback = document.getElementById('feedbackTexto');
+
+            if(isNaN(respostaUser)) {
+                feedback.innerHTML = "⚠️ Digite um número antes de verificar!";
+                feedback.className = "feedback";
+                return;
+            }
+
+            if(respostaUser === respostaCorreta) {
+                feedback.innerHTML = "🎉 Parabéns! Você acertou!";
+                feedback.className = "feedback correcto";
+            } else {
+                feedback.innerHTML = `❌ Quase lá! A resposta correta era ${respostaCorreta}.`;
+                feedback.className = "feedback incorrecto";
+            }
+        }
+
+        // Inicializa o site com dados na tela
+        window.onload = function() {
+            gerarTabuada();
+            novoDesafio();
+        }
+    </script>
+</body>
+</html>
